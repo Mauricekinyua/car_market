@@ -75,7 +75,14 @@ listings.get('/', async(req,res)=>{
     ]);
     res.json({items, total, page:f.page, pages:Math.ceil(total /f.limit)});
 });
-
+listings.get("/mine", requireAuth, async (req, res) => {
+  const items = await prisma.listing.findMany({
+    where: { sellerId: req.userId! },
+    orderBy: { createdAt: "desc" },
+    include: { images: { orderBy: { position: "asc" }, take: 1 } },
+  });
+  res.json(items);
+});
 listings.get('/:id', async (res,req)=>{
     const item = await prisma.listing.findUnique({
         where: {id:req.params.id},
